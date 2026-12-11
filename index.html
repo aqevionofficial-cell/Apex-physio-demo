@@ -5,8 +5,8 @@
   BEFORE SHARING WITH PATIENTS: set these in the CONFIG block at the bottom
     1. whatsappNumber: country code + number, digits only (no +, spaces or dashes)
     2. bookingUrl: your online booking link (if blank, "Book" sends a WhatsApp request)
-  Dr. Sharma should review and approve all clinical content before use.
-  The emergency number (112) is for India. Change it if the clinic is elsewhere.
+  Dr. Sharma should review and approve all clinical content, in BOTH English and Hindi, before use.
+  Hindi text is stored in the data-hi attribute next to each English line.
 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -24,16 +24,26 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html{-webkit-text-size-adjust:100%}
   body{
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari","Nirmala UI",Arial,sans-serif;
     font-size:1.0625rem; line-height:1.55; color:var(--slate-900); background:var(--bg);
-    padding-bottom:calc(170px + env(safe-area-inset-bottom));
+    padding-bottom:calc(84px + env(safe-area-inset-bottom));
   }
+  html[lang="hi"] body{line-height:1.7}
   .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 
-  header{background:linear-gradient(160deg,var(--teal-900),var(--teal-700));color:#fff;padding:24px 0 56px}
+  header{background:linear-gradient(160deg,var(--teal-900),var(--teal-700));color:#fff;padding:20px 0 56px}
+  .top-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
   .clinic{font-weight:700;font-size:1.05rem}
   .doctor{font-size:.95rem;opacity:.9}
-  h1{font-size:1.6rem;line-height:1.25;margin-top:18px}
+  h1{font-size:1.6rem;line-height:1.3;margin-top:18px}
+
+  .lang{display:inline-flex;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:3px;margin-left:auto}
+  .lang button{border:0;background:transparent;color:#fff;font:inherit;font-size:.9rem;font-weight:700;min-height:38px;padding:0 14px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s}
+  .lang button[aria-pressed="true"]{background:#fff;color:var(--teal-900)}
+
+  header .wrap,main{transition:opacity .18s}
+  .switching header .wrap,.switching main{opacity:0}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
   .card{
     background:var(--card);border:1px solid var(--slate-200);border-radius:var(--radius);
@@ -54,9 +64,10 @@
   .reset{background:none;border:1px solid var(--slate-200);border-radius:10px;min-height:44px;padding:0 14px;font:inherit;color:var(--slate-700);cursor:pointer;white-space:nowrap}
 
   h2{font-size:1.25rem;margin:24px 0 12px}
-  h3{font-size:1.2rem;line-height:1.3}
+  h3{font-size:1.2rem;line-height:1.35}
   .num{font-size:.85rem;font-weight:700;color:var(--teal-700)}
   .goal{color:var(--slate-500);font-size:.95rem}
+  .intro{margin-bottom:14px}
   .dose{display:inline-block;margin:10px 0;background:var(--teal-100);color:var(--teal-900);font-weight:700;font-size:.95rem;border-radius:10px;padding:6px 12px}
   ol{padding-left:22px;margin-bottom:14px}
   ol li{margin-bottom:6px}
@@ -84,16 +95,12 @@
 
   .actions{
     position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--slate-200);
-    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    padding:6px 10px calc(6px + env(safe-area-inset-bottom));
   }
-  .actions div{max-width:608px;margin:0 auto;display:grid;gap:8px}
-  .btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;font-weight:700;text-decoration:none;text-align:center;padding:8px 12px}
+  .actions div{max-width:608px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;font-weight:700;font-size:.95rem;line-height:1.25;text-decoration:none;text-align:center;padding:4px 8px}
   .btn-wa{background:#146c43;color:#fff}
   .btn-book{background:#fff;color:var(--teal-900);border:2px solid var(--teal-700)}
-  @media (min-width:480px){
-    .actions div{grid-template-columns:1fr 1fr}
-    body{padding-bottom:110px}
-  }
   a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 </style>
 </head>
@@ -101,212 +108,48 @@
 
 <header>
   <div class="wrap">
-    <p class="clinic">Apex Physio &amp; Spine Care</p>
-    <p class="doctor">Your physiotherapist: Dr. Aarav Sharma (PT)</p>
-    <h1>Phase 1 Lower Back Pain Relief &amp; Mobility Guide</h1>
+    <div class="top-row">
+      <div>
+        <p class="clinic">Apex Physio &amp; Spine Care</p>
+        <p class="doctor" data-hi="आपके फिज़ियोथेरेपिस्ट: Dr. Aarav Sharma (PT)">Your physiotherapist: Dr. Aarav Sharma (PT)</p>
+      </div>
+      <div class="lang" role="group" aria-label="Language / भाषा">
+        <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="hi" lang="hi" aria-pressed="false">हिंदी</button>
+      </div>
+    </div>
+    <h1 data-hi="फेज़ 1: कमर के निचले हिस्से के दर्द से राहत और लचीलेपन की गाइड">Phase 1 Lower Back Pain Relief &amp; Mobility Guide</h1>
   </div>
 </header>
 
 <main class="wrap">
 
-  <section class="card summary" aria-label="Quick summary">
+  <section class="card summary">
     <div class="stats">
-      <div class="stat"><span>Frequency</span><strong>2x Daily</strong></div>
-      <div class="stat"><span>Duration</span><strong>~12 mins</strong></div>
+      <div class="stat"><span data-hi="कितनी बार">Frequency</span><strong data-hi="दिन में 2 बार">2x Daily</strong></div>
+      <div class="stat"><span data-hi="समय">Duration</span><strong data-hi="लगभग 12 मिनट">~12 mins</strong></div>
     </div>
-    <p class="pain-rule">⚠️ Pain Rule: Stop immediately if sharp or radiating leg pain occurs.</p>
+    <p class="pain-rule" data-hi="⚠️ दर्द का नियम: अगर तेज़ चुभने वाला दर्द हो या दर्द पैर में फैले, तो तुरंत रुक जाएँ।">⚠️ Pain Rule: Stop immediately if sharp or radiating leg pain occurs.</p>
   </section>
 
-  <section class="card" aria-label="Session progress">
+  <section class="card">
     <div class="progress-head">
-      <span>This session</span>
+      <span data-hi="आज का यह सेशन">This session</span>
       <span id="count" aria-live="polite">0 of 4 done</span>
     </div>
     <div class="bar" aria-hidden="true"><div id="fill"></div></div>
     <div class="progress-foot">
       <span id="status">Tick each exercise as you finish it.</span>
-      <button type="button" class="reset" id="reset">New session</button>
+      <button type="button" class="reset" id="reset" data-hi="नया सेशन">New session</button>
     </div>
   </section>
 
-  <h2>Your exercises</h2>
-  <p class="goal" style="margin-bottom:14px">Move slowly, breathe normally, and stay within a comfortable range. Use a mat or firm surface.</p>
+  <h2 data-hi="आपकी एक्सरसाइज़">Your exercises</h2>
+  <p class="goal intro" data-hi="धीरे-धीरे करें, सामान्य रूप से साँस लेते रहें और उतना ही हिलें जितना आराम से हो सके। मैट या सख्त सतह पर करें।">Move slowly, breathe normally, and stay within a comfortable range. Use a mat or firm surface.</p>
 
   <article class="card exercise">
-    <p class="num">EXERCISE 1</p>
-    <h3>Pelvic Tilts (Lying on Back)</h3>
-    <p class="goal">Gentle lower back mobility</p>
-    <p class="dose">2 sets × 10 reps · 5-sec hold</p>
+    <p class="num" data-hi="एक्सरसाइज़ 1">EXERCISE 1</p>
+    <h3 data-hi="पेल्विक टिल्ट (पीठ के बल लेटकर)">Pelvic Tilts (Lying on Back)</h3>
+    <p class="goal" data-hi="कमर के निचले हिस्से की हल्की हरकत">Gentle lower back mobility</p>
+    <p class="dose" data-hi="2 सेट × 10 बार · 5 सेकंड रोकें">2 sets × 10 reps · 5-sec hold</p>
     <ol>
-      <li>Lie on your back, knees bent, feet flat and hip-width apart.</li>
-      <li>Gently tighten your tummy and flatten your lower back toward the floor.</li>
-      <li>Hold for 5 seconds while breathing normally.</li>
-      <li>Relax slowly back to your natural curve. That is 1 rep.</li>
-    </ol>
-    <p class="mistake"><strong>Common Mistake to Avoid</strong>Holding your breath or pushing hard through your feet. The movement is small and comes from your pelvis.</p>
-    <label class="done"><input type="checkbox" data-id="tilts"> <span>Mark Done</span></label>
-  </article>
-
-  <article class="card exercise">
-    <p class="num">EXERCISE 2</p>
-    <h3>Knee-to-Chest Stretch (One Leg)</h3>
-    <p class="goal">Lower back and buttock release</p>
-    <p class="dose">2 sets × 3 reps each side · 20-sec hold</p>
-    <ol>
-      <li>Lie on your back with both knees bent and feet flat.</li>
-      <li>Hold behind one thigh or just below the knee.</li>
-      <li>Gently draw that knee toward your chest until you feel a mild stretch.</li>
-      <li>Hold for 20 seconds, lower slowly, then repeat on the other leg.</li>
-    </ol>
-    <p class="mistake"><strong>Common Mistake to Avoid</strong>Yanking the knee or lifting your head and shoulders. Keep your neck relaxed on the floor.</p>
-    <label class="done"><input type="checkbox" data-id="knee"> <span>Mark Done</span></label>
-  </article>
-
-  <article class="card exercise">
-    <p class="num">EXERCISE 3</p>
-    <h3>Cat-Camel Stretch</h3>
-    <p class="goal">Mid and lower back mobility</p>
-    <p class="dose">2 sets × 8 slow reps</p>
-    <ol>
-      <li>Start on hands and knees: hands under shoulders, knees under hips.</li>
-      <li>Slowly round your back up toward the ceiling and let your head lower.</li>
-      <li>Slowly let your back dip down and look slightly forward.</li>
-      <li>Flow gently between the two positions. One up and down is 1 rep.</li>
-    </ol>
-    <p class="mistake"><strong>Common Mistake to Avoid</strong>Rushing or forcing the end positions. Move only as far as feels comfortable.</p>
-    <label class="done"><input type="checkbox" data-id="catcamel"> <span>Mark Done</span></label>
-  </article>
-
-  <article class="card exercise">
-    <p class="num">EXERCISE 4</p>
-    <h3>Glute Bridges (Lying on Back)</h3>
-    <p class="goal">Strengthens buttocks, hamstrings and back support muscles</p>
-    <p class="dose">2 sets × 10 reps · 3-sec hold</p>
-    <ol>
-      <li>Lie on your back, knees bent, feet flat, arms by your sides.</li>
-      <li>Gently brace your tummy and squeeze your buttocks.</li>
-      <li>Lift your hips until shoulders, hips and knees form a straight line, or as high as is comfortable.</li>
-      <li>Hold for 3 seconds, then lower slowly.</li>
-    </ol>
-    <p class="mistake"><strong>Common Mistake to Avoid</strong>Lifting too high and arching your lower back. Drive through your heels and use your buttocks.</p>
-    <label class="done"><input type="checkbox" data-id="bridge"> <span>Mark Done</span></label>
-  </article>
-
-  <section class="card redflag" aria-labelledby="rf-title">
-    <h2 id="rf-title">🚩 Stop and Contact the Clinic</h2>
-    <p>Stop exercising and contact us if you notice:</p>
-    <ul>
-      <li>Numbness or tingling</li>
-      <li>Leg weakness that is new or getting worse</li>
-      <li>Pain higher than <strong>4 out of 10</strong></li>
-      <li>Sharp pain, or pain spreading down your leg</li>
-    </ul>
-    <div class="emergency">
-      <p><strong>Emergency: do not wait for a WhatsApp reply.</strong> Go to a hospital emergency department or call <a href="tel:112">112</a> if you have:</p>
-      <ul>
-        <li>New bladder or bowel problems (cannot pass urine, or loss of control)</li>
-        <li>Numbness around the groin, genitals, buttocks or inner thighs</li>
-        <li>Sudden or worsening weakness, or symptoms in both legs</li>
-      </ul>
-      <p>Also see a doctor urgently for back pain with fever, or after a fall or accident.</p>
-    </div>
-  </section>
-
-  <section class="card disclaimer">
-    <p><strong>Clinical disclaimer:</strong> This guide is only for patients who have already been assessed by Dr. Aarav Sharma (PT) and advised to do these exercises. It does not replace a medical diagnosis or individual advice. Do not share it for someone else to follow. If your symptoms change or you are unsure, stop and contact the clinic.</p>
-  </section>
-
-  <footer>Digital Rehab System by AQEVION</footer>
-</main>
-
-<nav class="actions" aria-label="Clinic actions">
-  <div>
-    <a class="btn btn-wa" id="wa" href="#" target="_blank" rel="noopener">Message Clinic on WhatsApp</a>
-    <a class="btn btn-book" id="book" href="#" target="_blank" rel="noopener">Book Next Session</a>
-  </div>
-</nav>
-
-<script>
-(function () {
-  var CONFIG = {
-    whatsappNumber: "",  // e.g. country code + 10-digit number, digits only
-    bookingUrl: ""       // optional online booking link
-  };
-
-  /* Contact buttons */
-  function setupLink(el, message, directUrl) {
-    if (directUrl) { el.href = directUrl; return; }
-    if (CONFIG.whatsappNumber) {
-      el.href = "https://wa.me/" + CONFIG.whatsappNumber + "?text=" + encodeURIComponent(message);
-      return;
-    }
-    el.addEventListener("click", function (e) {
-      e.preventDefault();
-      alert("The clinic's contact details are not set up yet. Please contact the clinic directly.");
-    });
-  }
-  setupLink(document.getElementById("wa"),
-    "Hello Apex Physio & Spine Care, I have a question about my Phase 1 lower back exercises given by Dr. Aarav Sharma.");
-  setupLink(document.getElementById("book"),
-    "Hello Apex Physio & Spine Care, I would like to book my next session with Dr. Aarav Sharma.",
-    CONFIG.bookingUrl);
-
-  /* Session tracking (saved on this device, clears each new day) */
-  var KEY = "apex-hep-lbp-phase1";
-  var boxes = Array.prototype.slice.call(document.querySelectorAll("input[data-id]"));
-  var currentDay = today();
-
-  function today() { return new Date().toDateString(); }
-
-  function save() {
-    var done = boxes.filter(function (b) { return b.checked; })
-                    .map(function (b) { return b.dataset.id; });
-    try { localStorage.setItem(KEY, JSON.stringify({ day: currentDay, done: done })); } catch (e) {}
-  }
-
-  function load() {
-    try {
-      var data = JSON.parse(localStorage.getItem(KEY));
-      if (data && data.day === currentDay) {
-        boxes.forEach(function (b) { b.checked = data.done.indexOf(b.dataset.id) > -1; });
-      }
-    } catch (e) {}
-  }
-
-  function render() {
-    var n = 0;
-    boxes.forEach(function (b) {
-      if (b.checked) n++;
-      b.closest(".exercise").classList.toggle("is-done", b.checked);
-      b.nextElementSibling.textContent = b.checked ? "Done" : "Mark Done";
-    });
-    document.getElementById("count").textContent = n + " of " + boxes.length + " done";
-    document.getElementById("fill").style.width = (n / boxes.length * 100) + "%";
-    document.getElementById("status").textContent =
-      n === boxes.length ? "Session complete. Well done!" : "Tick each exercise as you finish it.";
-  }
-
-  function clearAll() {
-    boxes.forEach(function (b) { b.checked = false; });
-    save();
-    render();
-  }
-
-  boxes.forEach(function (b) {
-    b.addEventListener("change", function () { save(); render(); });
-  });
-  document.getElementById("reset").addEventListener("click", clearAll);
-
-  document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && today() !== currentDay) {
-      currentDay = today();
-      clearAll();
-    }
-  });
-
-  load();
-  render();
-})();
-</script>
-</body>
-</html>
